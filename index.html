@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HKUST Student Center - V3</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --hkust-navy: #003366;
+            --hkust-navy-dark: #002244;
+            --hkust-blue: #0056A4;
+            --hkust-gold: #C4A000;
+            --hkust-gold-light: #FFF9E0;
+            --hkust-light: #F4F6FA;
+            --hkust-green: #27AE60;
+            --hkust-red: #E74C3C;
+            --card-radius: 14px;
+            --sidebar-width: 68px;
+            --shadow-sm: 0 2px 8px rgba(0,51,102,0.06);
+            --shadow-md: 0 4px 20px rgba(0,51,102,0.10);
+            --shadow-lg: 0 8px 30px rgba(0,51,102,0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--hkust-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            margin: 0;
+        }
+
+        /* ─── Top Bar ─── */
+        .topbar {
+            background: linear-gradient(135deg, var(--hkust-navy-dark) 0%, var(--hkust-navy) 100%);
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem 0 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+        }
+        .topbar .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            height: 100%;
+            padding: 0 1.25rem;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.05rem;
+            text-decoration: none;
+        }
+        .topbar .brand .logo-box {
+            background: var(--hkust-gold);
+            color: var(--hkust-navy-dark);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.7rem;
+        }
+        .topbar .right-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .topbar .notification-btn {
+            color: #ffffffbb;
+            font-size: 1.15rem;
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.3rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .topbar .notification-btn:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+        }
+        .topbar .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .topbar .user-pill:hover { background: rgba(255,255,255,0.18); }
+        .topbar .user-avatar {
+            width: 28px;
+            height: 28px;
+            background: var(--hkust-gold);
+            color: var(--hkust-navy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.72rem;
+        }
+        .topbar .user-name {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* ─── Sidebar ─── */
+        .sidebar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - 56px);
+            background: #fff;
+            box-shadow: 2px 0 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 1rem;
+            gap: 0.25rem;
+            z-index: 500;
+        }
+        .sidebar .sidebar-item {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 1.15rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .sidebar .sidebar-item span {
+            font-size: 0.6rem;
+            margin-top: 1px;
+            font-weight: 500;
+        }
+        .sidebar .sidebar-item:hover {
+            background: var(--hkust-light);
+            color: var(--hkust-navy);
+        }
+        .sidebar .sidebar-item.active {
+            background: #E8F0FE;
+            color: var(--hkust-blue);
+        }
+        .sidebar .sidebar-item.active::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            width: 4px;
+            height: 24px;
+            background: var(--hkust-blue);
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* ─── Main Content ─── */
+        .main-area {
+            margin-left: var(--sidebar-width);
+            margin-top: 56px;
+            padding: 1.5rem 2rem;
+            max-width: 1100px;
+        }
+
+        /* ─── Breadcrumb ─── */
+        .breadcrumb-custom {
+            font-size: 0.8rem;
+            color: #999;
+            margin-bottom: 0.5rem;
+        }
+        .breadcrumb-custom a {
+            color: var(--hkust-blue);
+            text-decoration: none;
+        }
+        .breadcrumb-custom a:hover { text-decoration: underline; }
+
+        /* ─── Page Header ─── */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 1.25rem;
+        }
+        .page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--hkust-navy);
+            margin: 0;
+        }
+        .page-header .semester-tag {
+            background: var(--hkust-gold-light);
+            color: #887700;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            border: 1px solid #e8d670;
+        }
+
+        /* ─── Quick Actions ─── */
+        .quick-actions {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .quick-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #fff;
+            border: 1px solid #e0e4ea;
+            border-radius: 10px;
+            padding: 0.55rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .quick-btn:hover {
+            border-color: var(--hkust-blue);
+            color: var(--hkust-blue);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1px);
+        }
+        .quick-btn .bi {
+            font-size: 1rem;
+        }
+
+        /* ─── Cards ─── */
+        .card-v3 {
+            background: #fff;
+            border: none;
+            border-radius: var(--card-radius);
+            padding: 1.25rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            height: 100%;
+            transition: box-shadow 0.25s;
+        }
+        .card-v3:hover { box-shadow: var(--shadow-md); }
+        .card-v3 .card-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        .card-v3 .card-title-row h6 {
+            font-weight: 700;
+            color: var(--hkust-navy);
+            margin: 0;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .card-v3 .card-title-row h6 .bi { color: var(--hkust-gold); }
+        .card-v3 .card-title-row a {
+            font-size: 0.78rem;
+            color: var(--hkust-blue);
+            text-decoration: none;
+        }
+        .card-v3 .card-title-row a:hover { text-decoration: underline; }
+
+        /* ─── Schedule Rows ─── */
+        .sched-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .sched-item:last-child { border-bottom: none; }
+        .sched-item .sched-time {
+            min-width: 95px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--hkust-navy);
+            background: var(--hkust-light);
+            text-align: center;
+            padding: 0.3rem 0.5rem;
+            border-radius: 6px;
+        }
+        .sched-item .sched-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .sched-item .sched-course {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: #333;
+        }
+        .sched-item .sched-room {
+            margin-left: auto;
+            font-size: 0.78rem;
+            color: #aaa;
+        }
+
+        /* ─── Status Alerts ─── */
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 0.6rem;
+            border-radius: 8px;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+        }
+        .status-row.ok { background: #F0FFF4; color: #276749; }
+        .status-row.warn { background: #FFFBEB; color: #92400E; }
+        .status-row .bi { font-size: 0.95rem; }
+
+        /* ─── Progress Bar ─── */
+        .progress-section {
+            margin-top: 0.75rem;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 0.35rem;
+            color: #777;
+        }
+        .progress-label strong { color: #333; }
+        .progress-bar-bg {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 50px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 50px;
+            background: linear-gradient(90deg, var(--hkust-blue), #4dabf7);
+            transition: width 0.6s ease;
+        }
+
+        /* ─── Advisor ─── */
+        .advisor-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--hkust-light);
+            border-radius: 10px;
+            padding: 0.7rem 1rem;
+        }
+        .advisor-row .adv-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--hkust-navy);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .advisor-row .adv-name { font-weight: 600; font-size: 0.88rem; }
+        .advisor-row .adv-role { font-size: 0.75rem; color: #999; }
+
+        /* ─── Finance Summary ─── */
+        .finance-big-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--hkust-green);
+        }
+        .finance-big-label {
+            font-size: 0.78rem;
+            color: #999;
+            margin-bottom: 0.75rem;
+        }
+        .finance-link-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0;
+            font-size: 0.85rem;
+        }
+        .finance-link-row a {
+            color: #555;
+            text-decoration: none;
+        }
+        .finance-link-row a:hover { color: var(--hkust-blue); }
+        .finance-link-row .bi { color: #ccc; font-size: 0.7rem; }
+
+        /* ─── Mobile sidebar overlay ─── */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-area { margin-left: 0; padding: 1rem; }
+            .quick-actions { overflow-x: auto; flex-wrap: nowrap; }
+            .quick-btn { white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ─── Top Bar ─── -->
+<div class="topbar">
+    <a href="#" class="brand">
+        <div class="logo-box">UST</div>
+        Student Center
+    </a>
+    <div class="right-section">
+        <button class="notification-btn" title="Notifications">
+            <i class="bi bi-bell"></i>
+        </button>
+        <div class="user-pill">
+            <div class="user-avatar">ZW</div>
+            <span class="user-name">Ziyao Wu</span>
+        </div>
+    </div>
+</div>
+
+<!-- ─── Sidebar ─── -->
+<div class="sidebar">
+    <a href="#" class="sidebar-item active" title="Dashboard">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Home</span>
+    </a>
+    <a href="#" class="sidebar-item" title="Academics">
+        <i class="bi bi-book"></i>
+        <span>Acad</span>
+    </a>
+    <a href="#" class="sidebar-item" title="Finances">
+        <i class="bi bi-wallet2"></i>
+        <span>Finance</span>
+    </a>
+    <a href="#" class="sidebar-item" title="Profile">
+        <i class="bi bi-person"></i>
+        <span>Profile</span>
+    </a>
+    <a href="#" class="sidebar-item" title="Help">
+        <i class="bi bi-question-circle"></i>
+        <span>Help</span>
+    </a>
+</div>
+
+<!-- ─── Main Content ─── -->
+<div class="main-area">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-custom">
+        <a href="#">Dashboard</a> &gt; Home
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Good afternoon, Ziyao 👋</h1>
+        <span class="semester-tag">Spring 2026 · Week 12</span>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <a href="#" class="quick-btn"><i class="bi bi-search"></i> Search Courses</a>
+        <a href="#" class="quick-btn"><i class="bi bi-plus-circle"></i> Enroll</a>
+        <a href="#" class="quick-btn"><i class="bi bi-clipboard-data"></i> Grades</a>
+        <a href="#" class="quick-btn"><i class="bi bi-credit-card"></i> Pay</a>
+        <a href="#" class="quick-btn"><i class="bi bi-calendar3"></i> Exam Schedule</a>
+        <a href="#" class="quick-btn"><i class="bi bi-file-earmark-text"></i> Transcript</a>
+    </div>
+
+    <!-- Row 1: Today's Schedule + Alerts/Advisor -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7">
+            <div class="card-v3">
+                <div class="card-title-row">
+                    <h6><i class="bi bi-calendar-event"></i> Today — Thursday</h6>
+                    <a href="#">Full week →</a>
+                </div>
+                <div class="sched-item">
+                    <div class="sched-time">13:30–14:20</div>
+                    <div class="sched-dot" style="background:#4285f4;"></div>
+                    <div>
+                        <div class="sched-course">COMP 4431 <span style="font-weight:400;color:#999;">LEC</span></div>
+                    </div>
+                    <div class="sched-room">Rm 5404, Lift 17-18</div>
+                </div>
+                <div class="sched-item">
+                    <div class="sched-time">13:30–14:50</div>
+                    <div class="sched-dot" style="background:#34a853;"></div>
+                    <div>
+                        <div class="sched-course">COMP 4462 <span style="font-weight:400;color:#999;">LEC</span></div>
+                    </div>
+                    <div class="sched-room">Rm 2503, Lift 25-26</div>
+                </div>
+                <div class="sched-item">
+                    <div class="sched-time">15:00–16:50</div>
+                    <div class="sched-dot" style="background:#fbbc05;"></div>
+                    <div>
+                        <div class="sched-course">ISDN 2200 <span style="font-weight:400;color:#999;">LEC</span></div>
+                    </div>
+                    <div class="sched-room">Rm 2590, Lift 27-28</div>
+                </div>
+                <div class="sched-item">
+                    <div class="sched-time">18:00–19:20</div>
+                    <div class="sched-dot" style="background:#ea4335;"></div>
+                    <div>
+                        <div class="sched-course">EMIA 2200 <span style="font-weight:400;color:#999;">LEC + TUT</span></div>
+                    </div>
+                    <div class="sched-room">Rm 6568, Lift 29-30</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card-v3">
+                <div class="card-title-row">
+                    <h6><i class="bi bi-shield-check"></i> Status</h6>
+                </div>
+                <div class="status-row ok">
+                    <i class="bi bi-check-circle-fill"></i> No Holds
+                </div>
+                <div class="status-row ok">
+                    <i class="bi bi-check-circle-fill"></i> No To-Do Items
+                </div>
+                <div class="status-row ok">
+                    <i class="bi bi-check-circle-fill"></i> No Outstanding Balance
+                </div>
+                <div class="status-row warn">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Enrollment opens May 1
+                </div>
+
+                <div class="card-title-row mt-3">
+                    <h6><i class="bi bi-mortarboard"></i> Advisor</h6>
+                    <a href="#">Details →</a>
+                </div>
+                <div class="advisor-row">
+                    <div class="adv-avatar">TC</div>
+                    <div>
+                        <div class="adv-name">BRAUD, Tristan Camille</div>
+                        <div class="adv-role">Program Advisor</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Semester Progress + Finance -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7">
+            <div class="card-v3">
+                <div class="card-title-row">
+                    <h6><i class="bi bi-bar-chart-line"></i> Semester Progress</h6>
+                    <a href="#">Academic Requirements →</a>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="progress-section">
+                            <div class="progress-label">
+                                <span>Credits Enrolled</span>
+                                <strong>18 / 18</strong>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="progress-section">
+                            <div class="progress-label">
+                                <span>Semester</span>
+                                <strong>Week 12 / 15</strong>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:80%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="progress-section">
+                            <div class="progress-label">
+                                <span>Degree</span>
+                                <strong>96 / 120 cr</strong>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:80%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top:1rem; padding:0.75rem 1rem; background:var(--hkust-light); border-radius:10px; display:flex; align-items:center; gap:0.75rem;">
+                    <div style="font-size:1.6rem; font-weight:800; color:var(--hkust-navy);">3.42</div>
+                    <div>
+                        <div style="font-size:0.82rem; font-weight:600; color:#555;">Cumulative GPA</div>
+                        <div style="font-size:0.72rem; color:#999;">Last semester: 3.55</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card-v3">
+                <div class="card-title-row">
+                    <h6><i class="bi bi-wallet2"></i> Finance Overview</h6>
+                    <a href="#">View all →</a>
+                </div>
+                <div class="finance-big-number">HK$ 0.00</div>
+                <div class="finance-big-label">Outstanding Balance</div>
+                <div class="finance-link-row"><i class="bi bi-chevron-right"></i><a href="#">Account Activity</a></div>
+                <div class="finance-link-row"><i class="bi bi-chevron-right"></i><a href="#">Charges Due</a></div>
+                <div class="finance-link-row"><i class="bi bi-chevron-right"></i><a href="#">Make a Payment</a></div>
+                <div class="finance-link-row"><i class="bi bi-chevron-right"></i><a href="#">Official Receipt (Tuition Fee)</a></div>
+                <div class="finance-link-row"><i class="bi bi-chevron-right"></i><a href="#">Payment Procedures</a></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
